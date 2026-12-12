@@ -1,0 +1,41 @@
+{
+  "nombre": "Pizarra dibujada a mano (estilo RSA Animate)",
+  "para": "explicar un proceso paso a paso: se escribe una frase y se dibuja lo que nombra; la cámara baja y al final se aleja para ver todo",
+  "gramatica": "y3_whiteboard",
+  "fondo": "#FBFBFB",
+  "duracion": 10,
+  "iconos": ["person", "cat", "network", "doc", "chat", "bulb", "check", "cross", "screen", "stack", "gear", "target", "clock", "chart"],
+  "variables": [
+    {"id": "title", "type": "string", "label": "Título", "default": "Cómo se hace un reel", "group": "Textos"},
+    {"id": "point1", "type": "string", "label": "Paso 1 (vacío = no se escribe)", "default": "Se escribe el gancho", "group": "Paso 1"},
+    {"id": "draw1Text", "type": "string", "label": "Rótulo del dibujo 1 (vacío = no se dibuja)", "default": "la idea", "group": "Paso 1"},
+    {"id": "draw1Icon", "type": "enum", "label": "Dibujo 1", "default": "bulb", "options": "ICONOS", "group": "Paso 1"},
+    {"id": "point2", "type": "string", "label": "Paso 2 (vacío = no se escribe)", "default": "Se graba y se edita", "group": "Paso 2"},
+    {"id": "draw2Text", "type": "string", "label": "Rótulo del dibujo 2 (vacío = no se dibuja)", "default": "la edición", "group": "Paso 2"},
+    {"id": "draw2Icon", "type": "enum", "label": "Dibujo 2", "default": "screen", "options": "ICONOS", "group": "Paso 2"},
+    {"id": "point3", "type": "string", "label": "Paso 3 (vacío = no se escribe)", "default": "Se mide qué funcionó", "group": "Paso 3"},
+    {"id": "draw3Text", "type": "string", "label": "Rótulo del dibujo 3 (vacío = no se dibuja)", "default": "las cifras", "group": "Paso 3"},
+    {"id": "draw3Icon", "type": "enum", "label": "Dibujo 3", "default": "chart", "options": "ICONOS", "group": "Paso 3"},
+    {"id": "highlightIndex", "type": "number", "label": "Al final, marcar el paso n.º (desde 0; -1 = ninguno)", "default": 2, "min": -1, "max": 9, "step": 1, "group": "Énfasis"},
+    {"id": "highlightStyle", "type": "enum", "label": "Cómo se marca", "default": "circle", "options": [{"value": "circle", "label": "Círculo"}, {"value": "underline", "label": "Subrayado"}], "group": "Énfasis"},
+    {"id": "accent", "type": "color", "label": "Color de viñetas, flechas y círculo", "default": "#EF7226", "group": "Énfasis"}
+  ],
+  "spec": {
+    "grammar": "y3_whiteboard",
+    "pace": 1,
+    "fps": 30,
+    "data": {"accent": "{{accent}}"},
+    "cues": [
+      {"at": 0.0, "kind": "title", "text": "{{title}}"},
+      {"at": 1.9, "kind": "point", "text": "{{point1}}"},
+      {"at": 2.8, "kind": "draw", "text": "{{draw1Text}}", "data": {"icon": "{{draw1Icon}}"}},
+      {"at": 3.9, "kind": "point", "text": "{{point2}}"},
+      {"at": 4.9, "kind": "draw", "text": "{{draw2Text}}", "data": {"icon": "{{draw2Icon}}"}},
+      {"at": 6.0, "kind": "point", "text": "{{point3}}"},
+      {"at": 6.9, "kind": "draw", "text": "{{draw3Text}}", "data": {"icon": "{{draw3Icon}}"}},
+      {"at": 8.0, "kind": "highlight", "data": {"index": "{{highlightIndex}}", "style": "{{highlightStyle}}"}}
+    ]
+  },
+  "notas": "La escritura se acelera sola para terminar antes del siguiente momento. Con locución, el trazo se ve natural unos 0,5 s después de que empieza la frase. Escenas: título → paso 1 → dibujo 1 → … → círculo.",
+  "apply": "const points = spec.cues.filter((q) => q.kind === 'point').length;\n      for (const q of spec.cues) if (q.kind === 'highlight') {\n        if (q.data.style !== 'underline') delete q.data.style;\n        if (q.data.index >= points) CLIP.problem(`highlightIndex ${q.data.index} pasa del número de pasos (${points})`);\n      }\n      spec.cues = spec.cues.filter((q) => q.kind !== 'highlight' || (q.data.index >= 0 && q.data.index < points));\n      return spec;"
+}

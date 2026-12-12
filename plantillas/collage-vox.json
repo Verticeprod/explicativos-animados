@@ -1,0 +1,123 @@
+{
+  "nombre": "Collage de escritorio (estilo Vox)",
+  "para": "documental, contar con capturas, recortes o fotos reales; una mesa donde se van poniendo las pruebas y una línea roja las une",
+  "gramatica": "y2_vox",
+  "fondo": "#e4ddcf",
+  "duracion": 9,
+  "imagenes_de_muestra": [
+    "imagen-1.svg",
+    "imagen-2.svg"
+  ],
+  "variables": [
+    {
+      "id": "title",
+      "type": "string",
+      "label": "Franja de título (negra, se escribe a máquina)",
+      "default": "Dos imágenes, una historia",
+      "group": "Textos"
+    },
+    {
+      "id": "image1",
+      "type": "string",
+      "label": "Imagen 1 (ruta en assets/; nunca se recorta)",
+      "default": "assets/imagen-1.svg",
+      "group": "Material"
+    },
+    {
+      "id": "image1Label",
+      "type": "string",
+      "label": "Etiqueta bajo la imagen 1",
+      "default": "Imagen 1: reemplazar por una captura real",
+      "group": "Material"
+    },
+    {
+      "id": "highlightRect",
+      "type": "string",
+      "label": "Zona a marcar en la imagen 1 (JSON [x, y, ancho, alto] de 0 a 1; vacío = no marca)",
+      "default": "[0.55, 0.30, 0.35, 0.20]",
+      "group": "Material"
+    },
+    {
+      "id": "note",
+      "type": "string",
+      "label": "Ficha con renglones (frase corta, se escribe; vacío = no aparece)",
+      "default": "Este dato las une",
+      "group": "Textos"
+    },
+    {
+      "id": "image2",
+      "type": "string",
+      "label": "Imagen 2 (vacío = no aparece)",
+      "default": "assets/imagen-2.svg",
+      "group": "Material"
+    },
+    {
+      "id": "image2Label",
+      "type": "string",
+      "label": "Etiqueta bajo la imagen 2",
+      "default": "Imagen 2: la segunda prueba",
+      "group": "Material"
+    },
+    {
+      "id": "halftone",
+      "type": "boolean",
+      "label": "Imágenes en trama de grises (como diario impreso)",
+      "default": false,
+      "group": "Material"
+    },
+    {
+      "id": "accent",
+      "type": "color",
+      "label": "Color de la línea y los círculos",
+      "default": "#b8433f",
+      "group": "Color"
+    }
+  ],
+  "spec": {
+    "grammar": "y2_vox",
+    "pace": 1,
+    "fps": 30,
+    "data": {
+      "accent": "{{accent}}"
+    },
+    "cues": [
+      {
+        "at": 0.0,
+        "kind": "title",
+        "text": "{{title}}"
+      },
+      {
+        "at": 1.6,
+        "kind": "image",
+        "image": "{{image1}}",
+        "text": "{{image1Label}}",
+        "data": {
+          "halftone": "{{halftone}}"
+        }
+      },
+      {
+        "at": 3.4,
+        "kind": "highlight",
+        "data": {
+          "rect": "{{highlightRect|json}}"
+        }
+      },
+      {
+        "at": 5.2,
+        "kind": "point",
+        "text": "{{note}}"
+      },
+      {
+        "at": 7.2,
+        "kind": "image",
+        "image": "{{image2}}",
+        "text": "{{image2Label}}",
+        "data": {
+          "halftone": "{{halftone}}"
+        }
+      }
+    ]
+  },
+  "notas": "Las capturas reales se ponen tal cual (contain, nunca recortadas). Los objetos de la mesa avanzan a 12 cuadros por segundo («en dos») y la cámara se desliza suave. Escenas: título → imagen 1 → marca → ficha → imagen 2. En español las fichas son más largas que en chino: la escritura va a 13-40 letras/s y termina 0,5 s después; la cámara parte 0,9 s antes del siguiente momento: frases de hasta ~25 letras, o separa más los «at».",
+  "apply": "spec.cues = spec.cues.filter((q) => q.kind !== 'image' || String(q.image || '').trim());\n      spec.cues = spec.cues.filter((q, i) => q.kind !== 'highlight' || (Array.isArray(q.data && q.data.rect) && q.data.rect.length === 4 && spec.cues.slice(0, i).some((z) => z.kind === 'image')));\n      return spec;"
+}

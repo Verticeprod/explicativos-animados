@@ -1,0 +1,40 @@
+{
+  "nombre": "Tipografía cinética (las palabras son las actrices)",
+  "para": "listas, pasos, ganchos y frases fuertes; una página por momento, la palabra principal cae de golpe y el apoyo sube; cambio de página con barrido de color",
+  "gramatica": "y5_kinetic_type",
+  "fondo": "#FFD23F",
+  "duracion": 8,
+  "variables": [
+    {"id": "titleWord", "type": "string", "label": "Palabra principal de apertura", "default": "Un buen reel", "group": "Apertura"},
+    {"id": "titleSub", "type": "string", "label": "Frase de apoyo de apertura", "default": "en tres pasos", "group": "Apertura"},
+    {"id": "item1", "type": "string", "label": "Palabra del paso 1 (vacío = una página menos)", "default": "Gancho", "group": "Paso 1"},
+    {"id": "item1Sub", "type": "string", "label": "Apoyo del paso 1", "default": "los primeros tres segundos", "group": "Paso 1"},
+    {"id": "item1Key", "type": "string", "label": "Palabra del apoyo que va en color", "default": "tres segundos", "group": "Paso 1"},
+    {"id": "item1Label", "type": "string", "label": "Etiqueta chica arriba a la izquierda", "default": "Paso 01", "group": "Paso 1"},
+    {"id": "item2", "type": "string", "label": "Palabra del paso 2 (vacío = una página menos)", "default": "Ritmo", "group": "Paso 2"},
+    {"id": "item2Sub", "type": "string", "label": "Apoyo del paso 2", "default": "cada corte cae en el pulso", "group": "Paso 2"},
+    {"id": "item2Key", "type": "string", "label": "Palabra del apoyo que va en color", "default": "pulso", "group": "Paso 2"},
+    {"id": "item2Label", "type": "string", "label": "Etiqueta chica arriba a la izquierda", "default": "Paso 02", "group": "Paso 2"},
+    {"id": "item3", "type": "string", "label": "Palabra del paso 3 (vacío = una página menos)", "default": "Cierre", "group": "Paso 3"},
+    {"id": "item3Sub", "type": "string", "label": "Apoyo del paso 3", "default": "una sola invitación", "group": "Paso 3"},
+    {"id": "item3Key", "type": "string", "label": "Palabra del apoyo que va en color", "default": "una sola", "group": "Paso 3"},
+    {"id": "item3Label", "type": "string", "label": "Etiqueta chica arriba a la izquierda", "default": "Paso 03", "group": "Paso 3"},
+    {"id": "highlightWord", "type": "string", "label": "Palabra que al final pasa el destacador (debe estar en la última palabra principal; vacío = no)", "default": "Cierre", "group": "Final"},
+    {"id": "palette", "type": "string", "label": "Colores (JSON: [[fondo, texto], …], rotan por página)", "default": "[[\"#FFD23F\",\"#111111\"],[\"#FF5A36\",\"#FFFFFF\"],[\"#14213D\",\"#FFD23F\"],[\"#F4EFE6\",\"#111111\"]]", "group": "Final"}
+  ],
+  "spec": {
+    "grammar": "y5_kinetic_type",
+    "pace": 1,
+    "fps": 30,
+    "data": {"palette": "{{palette|json}}"},
+    "cues": [
+      {"at": 0.0, "kind": "title", "text": "{{titleWord}}", "sub": "{{titleSub}}"},
+      {"at": 1.9, "kind": "point", "text": "{{item1}}", "sub": "{{item1Sub}}", "data": {"label": "{{item1Label}}", "key": "{{item1Key}}"}},
+      {"at": 3.6, "kind": "point", "text": "{{item2}}", "sub": "{{item2Sub}}", "data": {"label": "{{item2Label}}", "key": "{{item2Key}}"}},
+      {"at": 5.3, "kind": "point", "text": "{{item3}}", "sub": "{{item3Sub}}", "data": {"label": "{{item3Label}}", "key": "{{item3Key}}"}},
+      {"at": 6.4, "kind": "highlight", "data": {"word": "{{highlightWord}}"}}
+    ]
+  },
+  "notas": "Cada página cae en su «at» (el barrido empieza 0,3 s antes). Con dos o más pasos dibuja la barra de avance y el número gigante de fondo. Para cortar al pulso, usa los tiempos de ritmo.py --js en los «at».",
+  "apply": "const pal = spec.data.palette;\n      if (pal !== undefined && !(Array.isArray(pal) && pal.length && pal.every((p) => Array.isArray(p) && p.length === 2))) { CLIP.problem('palette debe ser [[fondo, texto], …]'); delete spec.data.palette; }\n      if (pal === undefined) delete spec.data.palette;\n      spec.cues = spec.cues.filter((q) => q.kind !== 'highlight' || String(q.data.word || '').trim());\n      return spec;"
+}

@@ -1,0 +1,39 @@
+{
+  "nombre": "Explicador planeta (estilo Kurzgesagt)",
+  "para": "qué hay dentro de algo, sistemas y sus partes, niveles y escalas; narración tranquila",
+  "gramatica": "y1_kurzgesagt",
+  "fondo": "#05020F",
+  "duracion": 10,
+  "variables": [
+    {"id": "title", "type": "string", "label": "Título (sube letra a letra y se va con el primer acercamiento)", "default": "¿Qué hay dentro de un video?", "group": "Capa 1"},
+    {"id": "center", "type": "string", "label": "Nombre del planeta central", "default": "Un video", "group": "Capa 1"},
+    {"id": "point1", "type": "string", "label": "Satélite 1 (vacío = no aparece)", "default": "Imagen", "group": "Capa 1"},
+    {"id": "point2", "type": "string", "label": "Satélite 2 (vacío = no aparece)", "default": "Sonido", "group": "Capa 1"},
+    {"id": "point3", "type": "string", "label": "Satélite 3 (vacío = no aparece)", "default": "Ritmo", "group": "Capa 1"},
+    {"id": "diveIndex", "type": "number", "label": "En qué satélite se entra (desde 0)", "default": 1, "min": 0, "max": 9, "step": 1, "group": "Entrar"},
+    {"id": "dive", "type": "string", "label": "Nombre del nuevo centro al entrar", "default": "Sonido", "group": "Entrar"},
+    {"id": "point4", "type": "string", "label": "Satélite interior 1 (vacío = no aparece)", "default": "Voz", "group": "Entrar"},
+    {"id": "point5", "type": "string", "label": "Satélite interior 2 (vacío = no aparece)", "default": "Música", "group": "Entrar"},
+    {"id": "highlightIndex", "type": "number", "label": "Al final, acercarse al satélite interior n.º (desde 0; -1 = no)", "default": 1, "min": -1, "max": 9, "step": 1, "group": "Entrar"},
+    {"id": "flow", "type": "boolean", "label": "Unir los satélites en cadena (para contar un orden)", "default": false, "group": "Imagen"},
+    {"id": "planetColor", "type": "color", "label": "Color del planeta central", "default": "#F48301", "group": "Imagen"}
+  ],
+  "spec": {
+    "grammar": "y1_kurzgesagt",
+    "pace": 1,
+    "fps": 30,
+    "data": {"center": "{{center}}", "flow": "{{flow}}", "planetColor": "{{planetColor}}"},
+    "cues": [
+      {"at": 0.0, "kind": "title", "text": "{{title}}"},
+      {"at": 1.4, "kind": "point", "text": "{{point1}}"},
+      {"at": 2.3, "kind": "point", "text": "{{point2}}"},
+      {"at": 3.2, "kind": "point", "text": "{{point3}}"},
+      {"at": 4.2, "kind": "enter", "text": "{{dive}}", "data": {"index": "{{diveIndex}}"}},
+      {"at": 6.2, "kind": "point", "text": "{{point4}}"},
+      {"at": 7.0, "kind": "point", "text": "{{point5}}"},
+      {"at": 8.0, "kind": "highlight", "data": {"index": "{{highlightIndex}}"}}
+    ]
+  },
+  "notas": "Los satélites después de «enter» son de la capa nueva: su «at» va después de enter.at + 1,6 s (lo que dura la entrada). Escenas: título → capa 1 → entrada → capa 2 → acercamiento.",
+  "apply": "const enterAt = (spec.cues.find((q) => q.kind === 'enter') || {}).at ?? Infinity;\n      const outer = spec.cues.filter((q) => q.kind === 'point' && q.at < enterAt).length, inner = spec.cues.filter((q) => q.kind === 'point' && q.at > enterAt).length;\n      for (const q of spec.cues) {\n        if (q.kind === 'enter' && !(q.data.index >= 0 && q.data.index < outer)) { CLIP.problem(`diveIndex debe ir de 0 a ${outer - 1}`); q.data.index = Math.max(0, outer - 1); }\n        if (q.kind === 'highlight' && q.data.index >= inner) CLIP.problem(`highlightIndex pasa del número de satélites interiores (${inner})`);\n      }\n      spec.cues = spec.cues.filter((q) => q.kind !== 'highlight' || (q.data.index >= 0 && q.data.index < inner));\n      return spec;"
+}
